@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitForge — Payment History</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#DF3700',
+        'on-primary': '#060606',
+        'primary-container': '#FF562A',
+        'on-primary-container': '#09090B',
+        'secondary': '#282A33',
+        'on-secondary': '#FFFFFF',
+        'surface': '#09090B',
+        'surface-container-low': '#111216',
+        'surface-container': '#17181D',
+        'surface-container-high': '#1F2128',
+        'surface-container-highest': '#282A33',
+        'on-surface': '#F5F5F7',
+        'on-surface-variant': '#A1A3AD',
+        'outline': '#3A3D47',
+        'outline-variant': '#262830',
+        'success': '#22C55E',
+        'on-success': '#0B1F12',
+        'warning': '#F59E0B',
+        'on-warning': '#1F1402',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'section': '80px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@400..800&amp;family=Instrument+Sans:wght@400..700&amp;family=Spline+Sans+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar (exact shell parity) -->
+    <aside class="hidden lg:flex lg:w-64 lg:shrink-0 bg-surface-container-low border-r border-outline-variant min-h-[1024px] flex-col justify-between p-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-xl">
+        <a href="#home" class="flex items-center gap-sm px-sm">
+          <span class="w-9 h-9 rounded bg-primary text-on-primary inline-flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-title-lg">fitness_center</span>
+          </span>
+          <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">FitForge</span>
+        </a>
+
+        <nav aria-label="Member portal navigation" class="flex flex-col gap-xs">
+          <a href="#dashboard" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="#my-membership" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">card_membership</span>
+            <span>My Membership</span>
+          </a>
+          <a href="#payment-history" class="flex items-center gap-sm px-md py-sm rounded bg-surface-container-high text-primary-container font-label text-label-lg" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+            <span>Payment History</span>
+          </a>
+          <a href="#membership" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">explore</span>
+            <span>Explore Plans</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="border-t border-outline-variant pt-lg flex flex-col gap-md">
+        <div class="flex items-center gap-sm px-sm">
+          <div class="w-9 h-9 rounded-full bg-surface-container-high border border-outline flex items-center justify-center font-label text-label-md text-on-surface">
+            AS
+          </div>
+          <div class="min-w-0">
+            <p class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Aarav Sharma</p>
+            <p class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">FF-2026-0418</p>
+          </div>
+        </div>
+        <a href="#login" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span>Log Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Bar & Drawer -->
+    <header class="lg:hidden sticky top-0 z-40 bg-surface-container-low border-b border-outline-variant">
+      <div class="px-lg py-md flex items-center justify-between gap-md">
+        <a href="#home" class="flex items-center gap-sm">
+          <span class="w-8 h-8 rounded bg-primary text-on-primary inline-flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-title-md">fitness_center</span>
+          </span>
+          <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">FitForge</span>
+        </a>
+        <button id="pay-menu-btn" type="button" aria-label="Open portal menu" aria-expanded="false" aria-controls="pay-mobile-nav" class="inline-flex items-center justify-center w-11 h-11 rounded bg-surface-container text-on-surface border border-outline-variant">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+      </div>
+      <nav id="pay-mobile-nav" aria-label="Mobile portal navigation" class="hidden border-t border-outline-variant bg-surface-container-low px-lg py-md flex flex-col gap-xs">
+        <a href="#dashboard" class="px-md py-sm rounded text-on-surface-variant font-label text-label-lg" data-design-text-token="label-lg">Overview</a>
+        <a href="#my-membership" class="px-md py-sm rounded text-on-surface-variant font-label text-label-lg" data-design-text-token="label-lg">My Membership</a>
+        <a href="#payment-history" class="px-md py-sm rounded bg-surface-container-high text-primary-container font-label text-label-lg" data-design-text-token="label-lg">Payment History</a>
+        <a href="#membership" class="px-md py-sm rounded text-on-surface-variant font-label text-label-lg" data-design-text-token="label-lg">Explore Plans</a>
+        <a href="#login" class="px-md py-sm rounded text-on-surface-variant font-label text-label-lg border-t border-outline-variant mt-xs pt-sm" data-design-text-token="label-lg">Log Out</a>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-lg lg:p-2xl flex flex-col gap-xl max-w-6xl">
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-md border-b border-outline-variant pb-lg">
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+            Payment History
+          </h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            All membership transactions processed via Razorpay, with invoice placeholders.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-xs" role="group" aria-label="Preview payment history states">
+          <button type="button" data-pay-state="populated" class="pay-state-btn px-sm py-xs rounded bg-primary text-on-primary font-label text-label-sm cursor-pointer">Populated</button>
+          <button type="button" data-pay-state="empty" class="pay-state-btn px-sm py-xs rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-label text-label-sm cursor-pointer">Empty</button>
+          <button type="button" data-pay-state="loading" class="pay-state-btn px-sm py-xs rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-label text-label-sm cursor-pointer">Loading</button>
+        </div>
+      </div>
+
+      <!-- STATE: POPULATED TABLE -->
+      <section id="pay-populated" class="w-full overflow-x-auto">
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full bg-surface-container border border-outline-variant rounded-md overflow-hidden">
+          <table class="w-full min-w-[820px] text-left border-collapse">
+            <thead class="bg-surface-container-high border-b border-outline-variant">
+              <tr>
+                <th scope="col" class="px-md py-md text-on-surface-variant font-label text-label-md whitespace-nowrap"><span data-design-text-token="label-md">Transaction ID</span></th>
+                <th scope="col" class="px-md py-md text-on-surface-variant font-label text-label-md whitespace-nowrap"><span data-design-text-token="label-md">Membership Plan</span></th>
+                <th scope="col" class="px-md py-md text-on-surface-variant font-label text-label-md whitespace-nowrap"><span data-design-text-token="label-md">Payment Date</span></th>
+                <th scope="col" class="px-md py-md text-on-surface-variant font-label text-label-md whitespace-nowrap"><span data-design-text-token="label-md">Amount</span></th>
+                <th scope="col" class="px-md py-md text-on-surface-variant font-label text-label-md whitespace-nowrap"><span data-design-text-token="label-md">Status</span></th>
+                <th scope="col" class="px-md py-md text-on-surface-variant font-label text-label-md whitespace-nowrap"><span data-design-text-token="label-md">Receipt</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                <td class="px-md py-md font-mono text-mono-md text-on-surface tabular-nums whitespace-nowrap"><span data-design-text-token="mono-md">TXN-89412</span></td>
+                <td class="px-md py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Yearly Membership (1 Year)</span></td>
+                <td class="px-md py-md font-body text-body-md text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="body-md">Nov 12, 2025</span></td>
+                <td class="px-md py-md font-mono text-mono-md text-on-surface tabular-nums whitespace-nowrap"><span data-design-text-token="mono-md">₹XX,XXX</span></td>
+                <td class="px-md py-md whitespace-nowrap">
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success text-on-success font-label text-label-sm">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="label-sm">Success</span>
+                  </span>
+                </td>
+                <td class="px-md py-md whitespace-nowrap">
+                  <button type="button" class="inline-flex items-center gap-xs font-label text-label-md text-primary-container hover:underline cursor-pointer whitespace-nowrap" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt</span>
+                    <span>View Invoice</span>
+                  </button>
+                </td>
+              </tr>
+              <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                <td class="px-md py-md font-mono text-mono-md text-on-surface tabular-nums whitespace-nowrap"><span data-design-text-token="mono-md">TXN-74108</span></td>
+                <td class="px-md py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Half-Yearly Membership (6 Months)</span></td>
+                <td class="px-md py-md font-body text-body-md text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="body-md">May 10, 2025</span></td>
+                <td class="px-md py-md font-mono text-mono-md text-on-surface tabular-nums whitespace-nowrap"><span data-design-text-token="mono-md">₹XX,XXX</span></td>
+                <td class="px-md py-md whitespace-nowrap">
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success text-on-success font-label text-label-sm">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="label-sm">Success</span>
+                  </span>
+                </td>
+                <td class="px-md py-md whitespace-nowrap">
+                  <button type="button" class="inline-flex items-center gap-xs font-label text-label-md text-primary-container hover:underline cursor-pointer whitespace-nowrap" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt</span>
+                    <span>View Invoice</span>
+                  </button>
+                </td>
+              </tr>
+              <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                <td class="px-md py-md font-mono text-mono-md text-on-surface tabular-nums whitespace-nowrap"><span data-design-text-token="mono-md">TXN-61904</span></td>
+                <td class="px-md py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Monthly Membership (1 Month)</span></td>
+                <td class="px-md py-md font-body text-body-md text-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="body-md">Apr 08, 2025</span></td>
+                <td class="px-md py-md font-mono text-mono-md text-on-surface tabular-nums whitespace-nowrap"><span data-design-text-token="mono-md">₹X,XXX</span></td>
+                <td class="px-md py-md whitespace-nowrap">
+                  <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-error text-on-error font-label text-label-sm">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">error</span>
+                    <span data-design-text-token="label-sm">Failed</span>
+                  </span>
+                </td>
+                <td class="px-md py-md whitespace-nowrap">
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">No receipt</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- STATE: EMPTY PAYMENT HISTORY -->
+      <section id="pay-empty" class="hidden bg-surface-container border border-outline-variant rounded-md p-2xl flex flex-col items-center text-center gap-md">
+        <span class="w-12 h-12 rounded-full bg-surface-container-high border border-outline flex items-center justify-center text-primary-container" aria-hidden="true">
+          <span class="material-symbols-outlined text-headline-md">receipt_long</span>
+        </span>
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">No payment records yet</h2>
+        <p class="font-body text-body-md text-on-surface-variant max-w-md" data-design-text-token="body-md">
+          Once you purchase or renew a FitForge membership through Razorpay, your transactions and receipts will appear here.
+        </p>
+        <a href="#membership" class="inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container" data-design-text-token="label-lg">
+          Browse Membership Plans
+        </a>
+      </section>
+
+      <!-- STATE: LOADING SKELETON -->
+      <section id="pay-loading" class="hidden bg-surface-container border border-outline-variant rounded-md p-xl flex flex-col gap-md" aria-busy="true" aria-label="Loading payment history">
+        <div class="h-10 w-full rounded bg-surface-container-highest"></div>
+        <div class="h-12 w-full rounded bg-surface-container-high"></div>
+        <div class="h-12 w-full rounded bg-surface-container-high"></div>
+        <div class="h-12 w-full rounded bg-surface-container-high"></div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('pay-menu-btn');
+      var nav = document.getElementById('pay-mobile-nav');
+      if (btn && nav) {
+        btn.addEventListener('click', function () {
+          var isOpen = !nav.classList.contains('hidden');
+          nav.classList.toggle('hidden', isOpen);
+          btn.setAttribute('aria-expanded', String(!isOpen));
+        });
+      }
+
+      var stateBtns = document.querySelectorAll('.pay-state-btn');
+      var views = ['populated', 'empty', 'loading'];
+      stateBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var target = b.getAttribute('data-pay-state');
+          views.forEach(function (v) {
+            var el = document.getElementById('pay-' + v);
+            if (el) el.classList.toggle('hidden', v !== target);
+          });
+          stateBtns.forEach(function (btnItem) {
+            var isCurrent = btnItem.getAttribute('data-pay-state') === target;
+            btnItem.className = isCurrent
+              ? 'pay-state-btn px-sm py-xs rounded bg-primary text-on-primary font-label text-label-sm cursor-pointer'
+              : 'pay-state-btn px-sm py-xs rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-label text-label-sm cursor-pointer';
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

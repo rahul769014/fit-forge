@@ -1,0 +1,302 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitForge — Membership Checkout</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#DF3700',
+        'on-primary': '#060606',
+        'primary-container': '#FF562A',
+        'on-primary-container': '#09090B',
+        'secondary': '#282A33',
+        'on-secondary': '#FFFFFF',
+        'surface': '#09090B',
+        'surface-container-low': '#111216',
+        'surface-container': '#17181D',
+        'surface-container-high': '#1F2128',
+        'surface-container-highest': '#282A33',
+        'on-surface': '#F5F5F7',
+        'on-surface-variant': '#A1A3AD',
+        'outline': '#3A3D47',
+        'outline-variant': '#262830',
+        'success': '#22C55E',
+        'on-success': '#0B1F12',
+        'warning': '#F59E0B',
+        'on-warning': '#1F1402',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'section': '80px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@400..800&amp;family=Instrument+Sans:wght@400..700&amp;family=Spline+Sans+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Task Flow Contextual Header -->
+    <header class="bg-surface-container-low border-b border-outline-variant">
+      <div class="max-w-5xl mx-auto px-lg py-md flex items-center justify-between gap-md">
+        <a href="#membership" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Back to Plans</span>
+        </a>
+        <div class="flex items-center gap-sm">
+          <span class="w-8 h-8 rounded bg-primary text-on-primary inline-flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-title-md">fitness_center</span>
+          </span>
+          <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">FitForge</span>
+        </div>
+        <div class="flex items-center gap-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">lock</span>
+          <span class="hidden sm:inline font-label text-label-sm" data-design-text-token="label-sm">Encrypted Checkout</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-lg py-2xl flex flex-col gap-xl">
+
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+            Complete your membership
+          </h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            Review your selected plan and proceed to Razorpay to activate your FitForge access.
+          </p>
+        </div>
+
+        <!-- UI State Preview Controls (for reviewing Pending / Success / Failed states) -->
+        <div class="flex flex-wrap items-center gap-xs" role="group" aria-label="Preview payment states">
+          <button type="button" data-state="default" class="state-btn px-sm py-xs rounded bg-primary text-on-primary font-label text-label-sm cursor-pointer">Ready</button>
+          <button type="button" data-state="pending" class="state-btn px-sm py-xs rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-label text-label-sm cursor-pointer">Pending</button>
+          <button type="button" data-state="success" class="state-btn px-sm py-xs rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-label text-label-sm cursor-pointer">Success</button>
+          <button type="button" data-state="failed" class="state-btn px-sm py-xs rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-label text-label-sm cursor-pointer">Failed</button>
+        </div>
+      </div>
+
+      <!-- Payment State Banners -->
+      <div id="state-pending" class="hidden bg-surface-container border border-warning rounded-md p-lg flex items-start gap-md" role="status">
+        <span class="material-symbols-outlined text-warning text-headline-md" aria-hidden="true">schedule</span>
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Payment pending confirmation</h2>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Waiting for confirmation from Razorpay. Do not refresh this page—your membership will activate automatically once verified.
+          </p>
+        </div>
+      </div>
+
+      <div id="state-success" class="hidden bg-surface-container border border-success rounded-md p-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md" role="status">
+        <div class="flex items-start gap-md">
+          <span class="material-symbols-outlined text-success text-headline-md" aria-hidden="true">check_circle</span>
+          <div class="flex flex-col gap-xs">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Payment successful — Membership activated</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Your Yearly Membership is now active. A receipt has been added to your Payment History.
+            </p>
+          </div>
+        </div>
+        <a href="#dashboard" class="inline-flex items-center justify-center px-md py-sm rounded bg-primary text-on-primary font-label text-label-md shrink-0" data-design-text-token="label-md">
+          Go to Dashboard
+        </a>
+      </div>
+
+      <div id="state-failed" class="hidden bg-surface-container border border-error rounded-md p-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md" role="alert">
+        <div class="flex items-start gap-md">
+          <span class="material-symbols-outlined text-error text-headline-md" aria-hidden="true">error</span>
+          <div class="flex flex-col gap-xs">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Payment failed or cancelled</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              No amount was charged. Please verify your payment method and try again via Razorpay.
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="setPaymentState(&#39;default&#39;)" class="inline-flex items-center justify-center px-md py-sm rounded bg-surface-container-high text-on-surface border border-outline font-label text-label-md shrink-0 cursor-pointer" data-design-text-token="label-md">
+          Retry Payment
+        </button>
+      </div>
+
+      <!-- Checkout Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+
+        <!-- Left Column: Selected Plan & Price Breakdown -->
+        <section class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-md p-xl flex flex-col gap-lg">
+          <div class="flex items-center justify-between gap-md border-b border-outline-variant pb-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-primary-container" data-design-text-token="label-sm">Selected Membership Plan</span>
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Yearly Membership</h2>
+            </div>
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm shrink-0 whitespace-nowrap">
+              <span data-design-text-token="label-sm">1 Year</span>
+            </span>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-md">
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Duration</span>
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">12 Months (365 Days)</span>
+            </div>
+            <div class="flex items-center justify-between gap-md">
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Access Tier</span>
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">24/7 All-Zones + Recovery Suite</span>
+            </div>
+            <div class="flex items-center justify-between gap-md">
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Plan Base Price</span>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">₹XX,XXX.00</span>
+            </div>
+            <div class="flex items-center justify-between gap-md">
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Estimated GST (18%)</span>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">₹X,XXX.00</span>
+            </div>
+          </div>
+
+          <div class="border-t border-outline pt-md flex items-center justify-between gap-md">
+            <span class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Total Amount</span>
+            <span class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">₹XX,XXX</span>
+          </div>
+        </section>
+
+        <!-- Right Column: Razorpay Integration Placeholder & CTA -->
+        <aside class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-md p-xl flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Payment Gateway</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Clicking below opens the official Razorpay checkout window for UPI, cards, and netbanking.
+            </p>
+          </div>
+
+          <!-- Razorpay Integration Placeholder Box (does not imitate Razorpay UI) -->
+          <div class="bg-surface-container-low border border-dashed border-outline rounded p-lg flex flex-col items-center text-center gap-sm">
+            <span class="material-symbols-outlined text-primary-container text-headline-md" aria-hidden="true">payments</span>
+            <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Razorpay Checkout Integration</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              External Razorpay modal will mount here at runtime. No card details are stored on FitForge servers.
+            </p>
+          </div>
+
+          <button id="continue-payment-btn" type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span data-design-text-token="label-lg">Continue to Payment</span>
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
+          </button>
+
+          <div class="flex items-start gap-sm pt-xs">
+            <span class="material-symbols-outlined text-success text-title-md mt-0.5" aria-hidden="true">verified_user</span>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              256-bit TLS encrypted transaction. Instant digital receipt issued upon completion.
+            </p>
+          </div>
+        </aside>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <script>
+    function setPaymentState(state) {
+      var states = ['pending', 'success', 'failed'];
+      states.forEach(function (s) {
+        var el = document.getElementById('state-' + s);
+        if (el) el.classList.toggle('hidden', s !== state);
+      });
+      var btns = document.querySelectorAll('.state-btn');
+      btns.forEach(function (b) {
+        var active = b.getAttribute('data-state') === state;
+        b.className = active
+          ? 'state-btn px-sm py-xs rounded bg-primary text-on-primary font-label text-label-sm cursor-pointer'
+          : 'state-btn px-sm py-xs rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-label text-label-sm cursor-pointer';
+      });
+    }
+    (function () {
+      document.querySelectorAll('.state-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setPaymentState(btn.getAttribute('data-state'));
+        });
+      });
+      var payBtn = document.getElementById('continue-payment-btn');
+      if (payBtn) {
+        payBtn.addEventListener('click', function () {
+          setPaymentState('pending');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

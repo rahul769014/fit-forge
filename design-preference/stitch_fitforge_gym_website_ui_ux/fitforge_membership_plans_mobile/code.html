@@ -1,0 +1,417 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitForge — Membership Plans</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#DF3700',
+        'on-primary': '#060606',
+        'primary-container': '#FF562A',
+        'on-primary-container': '#09090B',
+        'secondary': '#282A33',
+        'on-secondary': '#FFFFFF',
+        'surface': '#09090B',
+        'surface-container-low': '#111216',
+        'surface-container': '#17181D',
+        'surface-container-high': '#1F2128',
+        'surface-container-highest': '#282A33',
+        'on-surface': '#F5F5F7',
+        'on-surface-variant': '#A1A3AD',
+        'outline': '#3A3D47',
+        'outline-variant': '#262830',
+        'success': '#22C55E',
+        'on-success': '#0B1F12',
+        'warning': '#F59E0B',
+        'on-warning': '#1F1402',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'section': '80px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@400..800&amp;family=Instrument+Sans:wght@400..700&amp;family=Spline+Sans+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Navigation Bar (exact shell parity) -->
+    <header class="sticky top-0 z-40 bg-surface-container-low border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-lg py-md flex items-center justify-between gap-lg">
+        <a href="#home" class="flex items-center gap-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded">
+          <span class="w-9 h-9 rounded bg-primary text-on-primary inline-flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-title-lg">fitness_center</span>
+          </span>
+          <span class="font-headline text-headline-md text-on-surface tracking-tight" data-design-text-token="headline-md">FitForge</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-xl">
+          <a href="#home" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Home</a>
+          <a href="#about" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">About</a>
+          <a href="#membership" class="font-label text-label-lg text-primary-container transition-colors duration-state-change" data-design-text-token="label-lg">Membership</a>
+          <a href="#facilities" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Facilities</a>
+          <a href="#contact" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Contact</a>
+        </nav>
+
+        <div class="flex items-center gap-sm">
+          <a href="#login" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="hidden sm:inline-flex items-center justify-center gap-sm px-md py-sm rounded text-on-surface-variant font-label text-label-lg hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Log In</span>
+          </a>
+          <a href="#signup" data-component-id="button-nav-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Sign Up</span>
+          </a>
+          <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav-drawer" aria-label="Mobile navigation" class="hidden lg:hidden border-t border-outline-variant bg-surface-container-low px-lg py-lg flex flex-col gap-md">
+        <a href="#home" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-xs" data-design-text-token="label-lg">Home</a>
+        <a href="#about" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-xs" data-design-text-token="label-lg">About</a>
+        <a href="#membership" class="font-label text-label-lg text-primary-container py-xs" data-design-text-token="label-lg">Membership</a>
+        <a href="#facilities" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-xs" data-design-text-token="label-lg">Facilities</a>
+        <a href="#contact" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-xs" data-design-text-token="label-lg">Contact</a>
+        <div class="pt-md border-t border-outline-variant flex flex-col sm:flex-row gap-sm">
+          <a href="#login" class="inline-flex items-center justify-center px-lg py-md rounded bg-surface-container-high text-on-surface border border-outline font-label text-label-lg" data-design-text-token="label-lg">Log In</a>
+          <a href="#signup" class="inline-flex items-center justify-center px-lg py-md rounded bg-primary text-on-primary font-label text-label-lg" data-design-text-token="label-lg">Sign Up</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="membership" class="flex-1">
+
+      <!-- Page Header & Plans Grid -->
+      <section class="py-2xl md:py-section border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-lg flex flex-col gap-xl">
+          <div class="flex flex-col gap-md max-w-2xl">
+            <h1 class="font-display text-display-xl-mobile md:text-display-xl text-on-surface text-balance" data-design-text-token="display-xl">
+              Membership plans built for consistency
+            </h1>
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+              Pick the duration that matches your training horizon. Every membership activates immediately after Razorpay checkout with 24/7 digital keycard access.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-lg items-stretch">
+            <!-- Monthly Membership — 1 Month -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-container border border-outline-variant rounded-md p-xl flex flex-col justify-between gap-xl">
+              <div class="flex flex-col gap-lg">
+                <header class="flex flex-col gap-xs">
+                  <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">1 Month</span>
+                  <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Monthly Membership</h2>
+                  <div class="pt-sm flex items-center gap-xs">
+                    <span class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">₹X,XXX</span>
+                    <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">/ 1 month</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant pt-xs" data-design-text-token="body-sm">
+                    Flexible short-term access for visitors or trial blocks.
+                  </p>
+                </header>
+                <ul class="flex flex-col gap-sm border-t border-outline-variant pt-lg">
+                  <li class="flex items-center gap-sm font-body text-body-md text-on-surface-variant">
+                    <span class="material-symbols-outlined text-primary-container text-title-md" aria-hidden="true">check</span>
+                    <span data-design-text-token="body-md">24/7 strength floor &amp; Olympic platforms</span>
+                  </li>
+                  <li class="flex items-center gap-sm font-body text-body-md text-on-surface-variant">
+                    <span class="material-symbols-outlined text-primary-container text-title-md" aria-hidden="true">check</span>
+                    <span data-design-text-token="body-md">Conditioning turf &amp; cardio deck</span>
+                  </li>
+                  <li class="flex items-center gap-sm font-body text-body-md text-on-surface-variant">
+                    <span class="material-symbols-outlined text-primary-container text-title-md" aria-hidden="true">check</span>
+                    <span data-design-text-token="body-md">Locker rooms &amp; rainfall showers</span>
+                  </li>
+                  <li class="flex items-center gap-sm font-body text-body-md text-on-surface-variant">
+                    <span class="material-symbols-outlined text-primary-container text-title-md" aria-hidden="true">check</span>
+                    <span data-design-text-token="body-md">Online member portal &amp; receipts</span>
+                  </li>
+                </ul>
+              </div>
+              <footer>
+                <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-surface-container-high text-on-surface border border-outline font-label text-label-lg hover:bg-surface-container-highest transition-colors duration-state-change ease-state-change cursor-pointer">
+                  <span data-design-text-token="label-lg">Select Plan</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Half-Yearly Membership — 6 Months -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-container border border-outline-variant rounded-md p-xl flex flex-col justify-between gap-xl">
+              <div class="flex flex-col gap-lg">
+                <header class="flex flex-col gap-xs">
+                  <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">6 Months</span>
+                  <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Half-Yearly Membership</h2>
+                  <div class="pt-sm flex items-center gap-xs">
+                    <span class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">₹XX,XXX</span>
+                    <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">/ 6 months</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant pt-xs text-balance" data-design-text-token="body-sm">
+                    Built for a full strength &amp; conditioning training cycle.
+                  </p>
+                </header>
+                <ul class="flex flex-col gap-sm border-t border-outline-variant pt-lg">
+                  <li class="flex items-center gap-sm font-body text-body-md text-on-surface-variant">
+                    <span class="material-symbols-outlined text-primary-container text-title-md" aria-hidden="true">check</span>
+                    <span data-design-text-token="body-md">All Monthly Membership facilities</span>
+                  </li>
+                  <li class="flex items-center gap-sm font-body text-body-md text-on-surface-variant">
+                    <span class="material-symbols-outlined text-primary-container text-title-md" aria-hidden="true">check</span>
+                    <span data-design-text-token="body-md">Mobility &amp; recovery suite + infrared sauna</span>
+                  </li>
+                  <li class="flex items-center gap-sm font-body text-body-md text-on-surface-variant">
+                    <span class="material-symbols-outlined text-primary-container text-title-md" aria-hidden="true">check</span>
+                    <span data-design-text-token="body-md">2 coached onboarding &amp; form sessions</span>
+                  </li>
+                  <li class="flex items-center gap-sm font-body text-body-md text-on-surface-variant">
+                    <span class="material-symbols-outlined text-primary-container text-title-md" aria-hidden="true">check</span>
+                    <span data-design-text-token="body-md">2 guest passes included</span>
+                  </li>
+                </ul>
+              </div>
+              <footer>
+                <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-surface-container-high text-on-surface border border-outline font-label text-label-lg hover:bg-surface-container-highest transition-colors duration-state-change ease-state-change cursor-pointer">
+                  <span data-design-text-token="label-lg">Select Plan</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Yearly Membership — 1 Year (Recommended) -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-container border border-primary rounded-md p-xl flex flex-col justify-between gap-xl">
+              <div class="flex flex-col gap-lg">
+                <header class="flex flex-col gap-xs">
+                  <div class="flex items-center justify-between gap-sm">
+                    <span class="font-label text-label-md text-primary-container" data-design-text-token="label-md">1 Year</span>
+                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
+                      <span data-design-text-token="label-sm">Recommended</span>
+                    </span>
+                  </div>
+                  <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Yearly Membership</h2>
+                  <div class="pt-sm flex items-center gap-xs">
+                    <span class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">₹XX,XXX</span>
+                    <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">/ 12 months</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant pt-xs" data-design-text-token="body-sm">
+                    Lowest monthly rate with quarterly coaching check-ins.
+                  </p>
+                </header>
+                <ul class="flex flex-col gap-sm border-t border-outline pt-lg">
+                  <li class="flex items-center gap-sm font-body text-body-md text-on-surface">
+                    <span class="material-symbols-outlined text-primary-container text-title-md" aria-hidden="true">check</span>
+                    <span data-design-text-token="body-md">All Half-Yearly Membership facilities</span>
+                  </li>
+                  <li class="flex items-center gap-sm font-body text-body-md text-on-surface">
+                    <span class="material-symbols-outlined text-primary-container text-title-md" aria-hidden="true">check</span>
+                    <span data-design-text-token="body-md">Quarterly body composition &amp; coach review</span>
+                  </li>
+                  <li class="flex items-center gap-sm font-body text-body-md text-on-surface">
+                    <span class="material-symbols-outlined text-primary-container text-title-md" aria-hidden="true">check</span>
+                    <span data-design-text-token="body-md">4 guest passes + up to 30-day freeze</span>
+                  </li>
+                  <li class="flex items-center gap-sm font-body text-body-md text-on-surface">
+                    <span class="material-symbols-outlined text-primary-container text-title-md" aria-hidden="true">check</span>
+                    <span data-design-text-token="body-md">Priority barbell clinic registration</span>
+                  </li>
+                </ul>
+              </div>
+              <footer>
+                <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change ease-state-change cursor-pointer">
+                  <span data-design-text-token="label-lg">Select Plan</span>
+                </button>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Side-by-Side Comparison Table -->
+      <section class="py-2xl md:py-section bg-surface-container-low">
+        <div class="max-w-7xl mx-auto px-lg flex flex-col gap-xl">
+          <div class="flex flex-col gap-sm max-w-xl">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+              Compare plan benefits
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              All memberships are one-time upfront payments processed securely through Razorpay.
+            </p>
+          </div>
+
+          <div class="w-full overflow-x-auto">
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full bg-surface-container border border-outline-variant rounded-md overflow-hidden">
+              <table class="w-full min-w-[640px] text-left border-collapse">
+                <thead class="bg-surface-container-high border-b border-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-lg py-md text-on-surface-variant font-label text-label-md"><span data-design-text-token="label-md">Feature</span></th>
+                    <th scope="col" class="px-lg py-md text-on-surface-variant font-label text-label-md"><span data-design-text-token="label-md">Monthly (1 Mo)</span></th>
+                    <th scope="col" class="px-lg py-md text-on-surface-variant font-label text-label-md"><span data-design-text-token="label-md">Half-Yearly (6 Mo)</span></th>
+                    <th scope="col" class="px-lg py-md text-primary-container font-label text-label-md"><span data-design-text-token="label-md">Yearly (1 Yr)</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                  <tr>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">24/7 Strength &amp; Cardio Floor</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Included</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Included</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Included</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Recovery Suite &amp; Sauna</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface-variant"><span data-design-text-token="body-md">—</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Included</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Included</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Coach Onboarding &amp; Reviews</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface-variant"><span data-design-text-token="body-md">—</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">2 sessions</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Quarterly</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Guest Passes</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface-variant"><span data-design-text-token="body-md">—</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">2 passes</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">4 passes</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Membership Freeze</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface-variant"><span data-design-text-token="body-md">—</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface-variant"><span data-design-text-token="body-md">—</span></td>
+                    <td class="px-lg py-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Up to 30 days</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer (exact shell parity) -->
+    <footer class="bg-surface border-t border-outline-variant py-xl">
+      <div class="max-w-7xl mx-auto px-lg grid grid-cols-1 md:grid-cols-4 gap-xl">
+        <div class="md:col-span-2 flex flex-col gap-md">
+          <div class="flex items-center gap-sm">
+            <span class="w-8 h-8 rounded bg-primary text-on-primary inline-flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-title-md">fitness_center</span>
+            </span>
+            <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">FitForge</span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant max-w-sm text-pretty" data-design-text-token="body-sm">
+            24/7 strength, conditioning, and recovery club. Built for consistent training with transparent online memberships.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <h3 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Club</h3>
+          <a href="#about" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">About FitForge</a>
+          <a href="#facilities" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Facilities</a>
+          <a href="#membership" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Membership Plans</a>
+          <a href="#contact" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Contact Us</a>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <h3 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Member Portal</h3>
+          <a href="#login" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Member Login</a>
+          <a href="#signup" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Create Account</a>
+          <a href="#dashboard" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Member Dashboard</a>
+          <a href="#payments" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Payment History</a>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-lg mt-xl pt-lg border-t border-outline-variant flex flex-col sm:flex-row items-center justify-between gap-md">
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">© 2026 FitForge Strength Club. All rights reserved.</p>
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Payments secured by Razorpay</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (btn && drawer) {
+        btn.addEventListener('click', function () {
+          var isOpen = !drawer.classList.contains('hidden');
+          drawer.classList.toggle('hidden', isOpen);
+          btn.setAttribute('aria-expanded', String(!isOpen));
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
