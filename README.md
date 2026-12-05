@@ -2,7 +2,7 @@
 
 Full-stack gym membership management application built with **MongoDB**, **Express.js**, **React.js (Vite)**, **Node.js**, **Tailwind CSS**, and **Razorpay**.
 
-> **Current Phase:** Phase 1 — Foundation Setup.  
+> **Current Status:** MVP Implemented & Production-Ready (Vercel Frontend + Render Backend).  
 > See [prd.md](./prd.md) for product requirements and [design-preference/](./design-preference) for the Google Stitch UI/UX references.
 
 ---
@@ -77,11 +77,16 @@ Copy-Item frontend\.env.example frontend\.env
 - `NODE_ENV` — `development` or `production`
 - `PORT` — Backend HTTP port (default `5000`)
 - `MONGODB_URI` — MongoDB Atlas connection string
-- `CLIENT_URL` — Allowed frontend origin for CORS (default `http://localhost:5173`)
-- `JWT_SECRET` — Secret used for authentication tokens (to be finalized in Architecture)
-- `RAZORPAY_KEY_ID` — Razorpay API Key ID
-- `RAZORPAY_KEY_SECRET` — Razorpay API Key Secret (server-only)
-- `RAZORPAY_WEBHOOK_SECRET` — Razorpay webhook verification secret (server-only)
+- `CLIENT_URL` / `FRONTEND_URL` — Allowed frontend origin(s) for CORS with credentials (default `http://localhost:5173`)
+- `APP_BASE_URL` — Frontend base URL used in password-reset email links (default `http://localhost:5173`)
+- `JWT_SECRET` — Secret used for signing `HttpOnly` JWT cookies
+- `JWT_EXPIRES_SESSION` / `JWT_EXPIRES_REMEMBER` — Token expiry (`24h` / `30d`)
+- `MIN_PASSWORD_LENGTH` — Minimum password length (default `8`)
+- `BREVO_API_KEY` — Brevo v3 HTTPS API key (recommended on Render)
+- `EMAIL_FROM` — Verified sender address (e.g. `Fit Forge <sender@example.com>`)
+- `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS` — Optional SMTP fallback credentials
+- `STAFF_NOTIFICATION_EMAIL` — Staff email for cancellation alerts
+- `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` — Razorpay test/checkout and webhook secrets
 
 ### Frontend (`frontend/.env.example`)
 - `VITE_API_BASE_URL` — Backend API base URL (default `http://localhost:5000/api`)

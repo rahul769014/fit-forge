@@ -219,12 +219,10 @@ Member (Frontend)           Backend API (/api/payments)           Razorpay      
   - `VITE_API_BASE_URL`
   - `VITE_RAZORPAY_KEY_ID`
 - **Currently in [backend/.env.example](../backend/.env.example):**
-  - `NODE_ENV`, `PORT`, `MONGODB_URI`, `CLIENT_URL`, `JWT_SECRET`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
-- **Additional Backend Variables to Add in Auth/Email Phases:**
-  - `JWT_EXPIRES_SESSION=24h` / `JWT_EXPIRES_REMEMBER=30d`
-  - `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_FROM` (pending provider confirmation)
-  - `STAFF_NOTIFICATION_EMAIL` (one designated staff email address — pending owner confirmation)
-  - `APP_BASE_URL` (used for building email verification & password reset links, e.g., `http://localhost:5173`)
+  - `NODE_ENV`, `PORT`, `MONGODB_URI`, `CLIENT_URL`, `FRONTEND_URL`, `APP_BASE_URL`
+  - `JWT_SECRET`, `JWT_EXPIRES_SESSION=24h`, `JWT_EXPIRES_REMEMBER=30d`, `MIN_PASSWORD_LENGTH=8`
+  - `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`, `STAFF_NOTIFICATION_EMAIL`
+  - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
 
 ---
 
@@ -233,5 +231,5 @@ Member (Frontend)           Backend API (/api/payments)           Razorpay      
 - **No Client Trust:** Prices, durations, currency (`INR`), user IDs, roles, payment verification status, and membership dates are exclusively derived on the server.
 - **Token & OTP Security:** 6-digit email verification OTPs are stored **HMAC-SHA256 hashed** with 5-minute expiration, 5-attempt lockout, resend cooldowns, and single-use invalidation; password reset tokens are stored **SHA-256 hashed** in MongoDB with strict expiration and single-use invalidation.
 - **Rate Limiting:** Apply `express-rate-limit` to `/api/auth/login`, `/api/auth/register`, `/api/auth/forgot-password`, `/api/auth/resend-verification`, and `/api/payments/*`.
-- **Headers & CORS:** `helmet()` security headers + strict `cors({ origin: env.clientUrl, credentials: true })`.
+- **Headers, Proxy & CORS:** `helmet()`, `app.set('trust proxy', 1)` in production (for Render reverse proxy), cross-domain cookies (`secure: true`, `sameSite: 'none'` in production; `lax` locally), and strict `cors({ origin, credentials: true })` allowing `CLIENT_URL` / `FRONTEND_URL` (plus localhost in dev).
 - **Safe Logging & Errors:** Never log `MONGODB_URI`, `JWT_SECRET`, Razorpay secrets, password hashes, or reset tokens; omit stack traces in production.

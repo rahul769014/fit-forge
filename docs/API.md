@@ -1,6 +1,6 @@
 # API.md — Fit Forge
 
-> **Status:** Proposed REST API Specification (Documentation Stage — Do not implement controllers or routes yet, except existing `/api/health`)  
+> **Status:** Implemented REST API Specification (Synced with `backend/routes/` & `backend/tests/`)  
 > **Base Path:** `/api` (Frontend `VITE_API_BASE_URL=http://localhost:5000/api`)  
 > **Related Docs:** [prd.md](../prd.md) · [ARCHITECTURE.md](./ARCHITECTURE.md) · [DATABASE.md](./DATABASE.md)
 
@@ -18,12 +18,35 @@
 
 ---
 
-## 2. Health Check (Implemented in Phase 1)
+## 2. Health Check
 
 ### `GET /api/health`
-- **Purpose:** Verify backend server status.
+- **Purpose:** Verify backend server status, database connectivity, deployed commit, and redacted transactional email diagnostics.
 - **Auth:** Public (`None`).
-- **Response (`200`):** `{ "status": "ok", "service": "fit-forge-api", "environment": "development", "timestamp": "..." }`
+- **Response (`200`):**
+  ```json
+  {
+    "status": "ok",
+    "service": "fit-forge-api",
+    "environment": "production",
+    "database": "connected",
+    "timestamp": "...",
+    "commit": "8f36594",
+    "email": {
+      "provider": "brevo_api",
+      "brevoApiKeySet": true,
+      "smtpConfigured": false,
+      "smtpHost": null,
+      "smtpPort": null,
+      "emailFromSet": true,
+      "sender": "ra***@gmail.com",
+      "staffNotificationEmailSet": false,
+      "lastSuccessAt": null,
+      "lastError": null
+    }
+  }
+  ```
+  *(API keys, SMTP passwords, full email addresses, and 6-digit codes are redacted from `email.lastError` and capped at 300 characters.)*
 
 ---
 
@@ -34,7 +57,7 @@
 - **Auth / Role:** Public (Visitor). Rate-limited.
 - **Request Body:** `{ "fullName": "string", "email": "string", "password": "string" }` *(additional fields & password min length pending decision)*.
 - **Response (`201`):** `{ "success": true, "message": "We have sent a verification code to your email address.", "data": { "email": "...", "expiresInSeconds": 300, "resendCooldownSeconds": 30 } }`
-- **Errors:** `400` validation error, `409` duplicate email, `502` `EMAIL_DELIVERY_FAILED` (rolls back user if configured SMTP fails).
+- **Errors:** `400` validation error, `409` duplicate email, `502` `EMAIL_DELIVERY_FAILED` (rolls back user if Brevo HTTPS API or configured SMTP fails).
 
 ### `POST /api/auth/verify-email`
 - **Purpose:** Verify a user's email address using the single-use 6-digit OTP sent to their email (max 5 incorrect attempts before invalidation).

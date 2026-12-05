@@ -1,7 +1,7 @@
 
 # PRD — Fit Forge
 
-> **Document Status:** Updated — Confirmed MVP Decisions Applied; Business Content & Selected Items Pending Owner Approval  
+> **Document Status:** Updated (2026-12-05) — MVP Implemented & Production-Ready (Vercel + Render); Business Content & Selected Items Pending Owner Approval  
 > **Reference Documents:** `docs/DESIGN.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/API.md`
 
 ## 1. Product Overview
@@ -210,7 +210,7 @@ The MVP screens are:
 | About | Public | Confirmed (Placeholders for unconfirmed gym facts) | Explain the gym and its facilities |
 | Membership Plans | Public | Confirmed (Placeholders for prices/inclusions) | Present 1-month, 6-month, and 1-year plans in INR |
 | Contact | Public | Confirmed (Contact info placeholders; Contact Form & Map Pending Decision) | Show gym contact details and, if approved, form/map |
-| Register | Public | Confirmed (Extra fields Pending Decision) | Create a member account and trigger verification email |
+| Register | Public (`/register`, `/signup` alias) | Confirmed (Extra fields Pending Decision) | Create a member account and trigger verification email |
 | Verify Email | Public (6-digit OTP) | Confirmed | Confirm user email via 6-digit numeric OTP |
 | Login | Public (shared member/staff) | Confirmed | Authenticate member or staff with 30-day Remember Me or session duration |
 | Forgot / Reset Password | Public (token link) | Confirmed | Request and complete single-use time-limited password reset |
@@ -279,16 +279,21 @@ Requirements:
 - Never activate a membership based solely on frontend callback data.
 - Clearly handle `success`, `failed`, `cancelled`, and `pending` payment outcomes.
 
-### 9.2 Transactional Email Service (`Confirmed Required`; Provider `Pending Decision`)
+### 9.2 Transactional Email Service (`Confirmed Required` — Brevo HTTPS API + SMTP Fallback Implemented)
 
 Required for:
 
 - Email verification 6-digit OTPs on registration and resend.
 - Secure, time-limited, single-use forgot-password reset links.
+- QR code regeneration security notice.
 - Member cancellation emails (`submitted`, `approved`, `rejected`).
 - Staff notification email sent to one designated staff email address on cancellation submission.
 
-Specific SMTP/email provider and the designated staff email address remain **Pending Decision**.
+**Implementation & Transport Architecture (2026-12-05):**
+- Primary provider: **Brevo HTTPS API** (`POST https://api.brevo.com/v3/smtp/email` over port 443 when `BREVO_API_KEY` + verified `EMAIL_FROM` are set — avoids Render free-tier outbound SMTP port blocks).
+- Fallback provider: **Nodemailer SMTP** (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_FROM`); in local `development` mode without either configured, falls back to local JSON transport and terminal dev logging.
+- In production, missing email configuration or failed delivery returns HTTP `502 EMAIL_DELIVERY_FAILED` and rolls back newly registered unverified users.
+- Redacted delivery diagnostics (`provider`, `brevoApiKeySet`, `smtpConfigured`, `emailFromSet`, masked `sender`, `staffNotificationEmailSet`, `lastSuccessAt`, `lastError` with keys/passwords/emails/6-digit OTPs stripped) are exposed on `GET /api/health` without leaking secrets.
 
 ### 9.3 Other Integrations (`Pending Decision` / Out of Scope)
 
@@ -411,7 +416,8 @@ The MVP can be considered ready for release when:
 | Backend framework | Express.js (`^4.21.2`) | Confirmed |
 | Database & ODM | MongoDB Atlas + Mongoose (`^8.9.5`) | Confirmed |
 | Payment gateway | Razorpay (`^2.9.5`) | Confirmed |
-| Transactional Email | SMTP / Email provider | Pending Decision |
+| Transactional Email | Brevo HTTPS API + Nodemailer SMTP fallback | Implemented |
+| Deployment & Hosting | Vercel (frontend) + Render (backend) | Configured |
 | Version control | Git and GitHub | Confirmed |
 | Development environment | Visual Studio Code / Antigravity | Confirmed |
 
@@ -429,9 +435,9 @@ The following business and technical decisions are genuinely unresolved and must
 6. **Additional registration fields:** Beyond full name, email, and password, which fields (e.g., phone number, terms acceptance) are required, and is the minimum password length `6` or `8` characters?
 7. **Contact page form:** Should the Contact page include a working submission form, what fields should it have, and what is the actual contact-form recipient email?
 8. **Contact page embedded map:** Should an embedded map be included, and what is the actual gym map location/provider?
-9. **Email provider & staff alert recipient:** Which transactional email provider/SMTP service will be used, and what is the one designated staff email address for cancellation notifications?
+9. **Email provider & staff alert recipient:** Transactional email transport is implemented as **Brevo HTTPS API (`BREVO_API_KEY`) with Nodemailer SMTP fallback**. Set `BREVO_API_KEY`, a Brevo-verified `EMAIL_FROM`, and the designated `STAFF_NOTIFICATION_EMAIL` in production environment variables.
 10. **Payment failure, dispute & refund policy:** What is the business rule when a Razorpay payment is disputed, refunded, or fails after debit (separate from end-of-period membership cancellation)?
-11. **Hosting and domain:** Which hosting provider and final domain will be used?
+11. **Hosting and domain:** Live staging/deployment targets are **Vercel** (frontend) and **Render** (backend); confirm final custom domain when ready.
 
 Do not silently decide these items. Record approved answers in the project documentation before implementing affected features.
 
@@ -533,30 +539,51 @@ Environment variables must be used for configuration that differs between develo
 
 ### 19.1 Frontend Environment File
 
-The frontend may use a local `frontend/.env` file. For a Vite frontend, only variables prefixed with `VITE_` are exposed to browser-side code. Therefore, frontend environment variables must never contain private credentials or secrets.
+The frontend uses a local `frontend/.env` file (and Vercel environment variables in production). For a Vite frontend, only variables prefixed with `VITE_` are exposed to browser-side code. Therefore, frontend environment variables must never contain private credentials or secrets.
 
-Example `frontend/.env.example`:
+Current `frontend/.env.example`:
 
 ```env
 VITE_API_BASE_URL=http://localhost:5000/api
+VITE_RAZORPAY_KEY_ID=
 ```
 
-The actual API URL may change depending on the backend setup and deployment environment.
+Client-side routes (such as `/dashboard/membership`, `/staff/verify`, `/signup`) are served in production via `frontend/vercel.json` rewriting all paths to `/index.html`.
 
 ### 19.2 Backend Environment File
 
-The backend must keep its private configuration in a local `backend/.env` file. Example `backend/.env.example`:
+The backend keeps its private configuration in a local `backend/.env` file (and Render Environment variables in production). Current `backend/.env.example`:
 
 ```env
+NODE_ENV=development
 PORT=5000
 MONGODB_URI=
 CLIENT_URL=http://localhost:5173
+FRONTEND_URL=
+APP_BASE_URL=http://localhost:5173
+
+# Authentication
+JWT_SECRET=
+JWT_EXPIRES_SESSION=24h
+JWT_EXPIRES_REMEMBER=30d
+MIN_PASSWORD_LENGTH=8
+
+# Transactional Email (Brevo HTTPS API recommended on Render, or SMTP fallback)
+BREVO_API_KEY=
+EMAIL_FROM=
+EMAIL_HOST=
+EMAIL_PORT=587
+EMAIL_USER=
+EMAIL_PASS=
+STAFF_NOTIFICATION_EMAIL=
+
+# Razorpay (Configured in payment phase)
 RAZORPAY_KEY_ID=
 RAZORPAY_KEY_SECRET=
 RAZORPAY_WEBHOOK_SECRET=
 ```
 
-Authentication-related variables, such as a session secret or token-signing secret, must be added according to the authentication approach approved in `ARCHITECTURE.md`. Do not assume or expose a secret in frontend code.
+In production (`NODE_ENV=production`), `backend/app.js` enables `app.set('trust proxy', 1)` for Render's reverse proxy, sets JWT `HttpOnly` cookies with `secure: true` and `sameSite: 'none'` for cross-origin Vercel ↔ Render auth, and restricts CORS (`credentials: true`) to `CLIENT_URL` / `FRONTEND_URL`.
 
 ### 19.3 Environment Variable Rules
 
@@ -597,4 +624,8 @@ When working on this project:
 | 2026-12-04 | Roles, Staff & Admin Scope | Confirmed **Admin Dashboard out of MVP**; **shared login** with `member` and `staff` roles; staff accounts created manually by system owner; minimal protected **Staff Verification** page for QR verification. |
 | 2026-12-04 | Membership Cancellation Workflow | Confirmed member submits cancellation request (max 1 pending per membership; withdrawable while pending); staff reviews in minimal section inside Staff Verification; approved cancellation takes effect at end of paid period; emails sent on submitted/approved/rejected; staff alerted via auto-updating in-page notification + one designated staff email. |
 | 2026-12-04 | Styling Stack | Confirmed **Tailwind CSS** (`frontend/tailwind.config.js`) aligned with Google Stitch Athletic Dark System tokens. |
+| 2026-12-05 | Production Hosting, CORS & SPA Routing | Configured Render backend (`trust proxy`, `FRONTEND_URL` + `CLIENT_URL` CORS, cross-origin `secure`/`sameSite: 'none'` cookies) and Vercel SPA rewrite (`frontend/vercel.json`). |
+| 2026-12-05 | Renewal Copy, Home Quick Links & `/signup` Alias | Aligned manual one-time renewal wording across Membership Plans cards, comparison table, and Checkout; added `/signup` redirect alias to `/register` and direct route links across Homepage sections. |
+| 2026-12-05 | Transactional Email via Brevo HTTPS API | Implemented Brevo HTTPS API (`BREVO_API_KEY` + verified `EMAIL_FROM`) as primary email delivery with Nodemailer SMTP fallback, keeping `502 EMAIL_DELIVERY_FAILED` rollback and secret-safe error logging. |
+| 2026-12-05 | Safe `/api/health` Email Diagnostics | Added `commit` (`RENDER_GIT_COMMIT` 7-char prefix) and redacted `email` diagnostics (`provider`, `brevoApiKeySet`, `smtpConfigured`, `emailFromSet`, masked `sender`, `lastSuccessAt`, `lastError`) to `GET /api/health`. |
 
