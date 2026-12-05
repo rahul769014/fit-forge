@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { env } from '../config/env.js';
+import { getEmailDiagnostics } from '../services/email.service.js';
 
 const router = Router();
 
@@ -18,6 +19,9 @@ router.get('/', (_req, res) => {
     environment: env.nodeEnv,
     database: dbStates[mongoose.connection.readyState] || 'unknown',
     timestamp: new Date().toISOString(),
+    // Render sets RENDER_GIT_COMMIT automatically: shows which commit is live.
+    commit: (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || null,
+    email: getEmailDiagnostics(),
   });
 });
 

@@ -38,11 +38,57 @@ function logDevAuthSecret(kind, to, detailLines = []) {
   }
 }
 
+// In-memory delivery status for /api/health diagnostics. Never stores secrets, OTPs or recipient addresses.
+const emailStatus = {
+  lastSuccessAt: null,
+  lastError: null,
+};
+
+function redactSecrets(message) {
+  let safe = String(message || '');
+  [env.brevoApiKey, env.emailPass].forEach((secret) => {
+    if (secret && secret.trim().length >= 4) {
+      safe = safe.split(secret.trim()).join('[redacted]');
+    }
+  });
+  safe = safe.replace(/xkeysib-[A-Za-z0-9-]+/g, '[redacted]');
+  safe = safe.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]');
+  safe = safe.replace(/\b\d{6}\b/g, '[code]');
+  return safe.slice(0, 300);
+}
+
+function maskEmail(value) {
+  const match = String(value || '').match(/([^<\s"]+)@([^>\s"]+)/);
+  if (!match) return null;
+  return `${match[1].slice(0, 2)}***@${match[2]}`;
+}
+
+export function getEmailDiagnostics() {
+  const hasBrevo = isBrevoConfigured();
+  const hasSmtp = Boolean(env.emailHost?.trim() && env.emailUser?.trim() && env.emailPass?.trim());
+  return {
+    provider: hasBrevo ? 'brevo_api' : hasSmtp ? 'smtp' : 'none',
+    brevoApiKeySet: hasBrevo,
+    smtpConfigured: hasSmtp,
+    smtpHost: hasSmtp ? env.emailHost : null,
+    smtpPort: hasSmtp ? env.emailPort : null,
+    emailFromSet: Boolean(process.env.EMAIL_FROM?.trim()),
+    sender: maskEmail(env.emailFrom || env.emailUser),
+    staffNotificationEmailSet: Boolean(env.staffNotificationEmail?.trim()),
+    lastSuccessAt: emailStatus.lastSuccessAt,
+    lastError: emailStatus.lastError,
+  };
+}
+
 function logEmailError(subject, error) {
   const errorCode = error?.code || error?.responseCode || error?.name || 'EMAIL_ERROR';
-  console.error(
-    `[email] Delivery failed for "${subject}" (${errorCode}): ${error?.message || 'Unknown mail transport error'}`
-  );
+  const safeMessage = redactSecrets(error?.message || 'Unknown mail transport error');
+  emailStatus.lastError = {
+    at: new Date().toISOString(),
+    code: String(errorCode),
+    message: safeMessage,
+  };
+  console.error(`[email] Delivery failed for "${subject}" (${errorCode}): ${safeMessage}`);
 }
 
 async function sendViaBrevoApi({ to, subject, text, html }) {
@@ -140,17 +186,21 @@ function formatDateLabel(dateValue) {
 const emailService = {
   async sendMail({ to, subject, text, html }) {
     try {
+      let result;
       if (isBrevoConfigured()) {
-        return await sendViaBrevoApi({ to, subject, text, html });
+        result = await sendViaBrevoApi({ to, subject, text, html });
+      } else {
+        const transporter = createTransporter();
+        result = await transporter.sendMail({
+          from: env.emailFrom || env.emailUser || 'no-reply@fitforge.local',
+          to,
+          subject,
+          text,
+          html,
+        });
       }
-      const transporter = createTransporter();
-      return await transporter.sendMail({
-        from: env.emailFrom || env.emailUser || 'no-reply@fitforge.local',
-        to,
-        subject,
-        text,
-        html,
-      });
+      emailStatus.lastSuccessAt = new Date().toISOString();
+      return result;
     } catch (error) {
       logEmailError(subject, error);
       throw error;
