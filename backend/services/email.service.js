@@ -1,8 +1,33 @@
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 
+const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
+const BREVO_TIMEOUT_MS = 15000;
+
+export function isBrevoConfigured() {
+  return Boolean(env.brevoApiKey?.trim());
+}
+
 export function isSmtpConfigured() {
-  return Boolean(env.emailHost?.trim() && env.emailUser?.trim() && env.emailPass?.trim());
+  return (
+    isBrevoConfigured() ||
+    Boolean(env.emailHost?.trim() && env.emailUser?.trim() && env.emailPass?.trim())
+  );
+}
+
+export function parseFromAddress(rawFrom) {
+  const value = String(rawFrom || env.emailFrom || env.emailUser || 'no-reply@fitforge.local').trim();
+  const angleMatch = value.match(/^(?:"?([^"]*?)"?\s*)?<([^>\s]+@[^>\s]+)>$/);
+  if (angleMatch) {
+    return {
+      name: angleMatch[1]?.trim() || 'Fit Forge',
+      email: angleMatch[2].trim(),
+    };
+  }
+  return {
+    name: 'Fit Forge',
+    email: value,
+  };
 }
 
 function logDevAuthSecret(kind, to, detailLines = []) {
@@ -14,14 +39,74 @@ function logDevAuthSecret(kind, to, detailLines = []) {
 }
 
 function logEmailError(subject, error) {
-  const errorCode = error?.code || error?.responseCode || error?.name || 'SMTP_ERROR';
+  const errorCode = error?.code || error?.responseCode || error?.name || 'EMAIL_ERROR';
   console.error(
     `[email] Delivery failed for "${subject}" (${errorCode}): ${error?.message || 'Unknown mail transport error'}`
   );
 }
 
+async function sendViaBrevoApi({ to, subject, text, html }) {
+  const sender = parseFromAddress(env.emailFrom || env.emailUser);
+  const recipients = String(to || '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .map((email) => ({ email }));
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), BREVO_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(BREVO_API_URL, {
+      method: 'POST',
+      headers: {
+        accept: 'application/json',
+        'content-type': 'application/json',
+        'api-key': env.brevoApiKey.trim(),
+      },
+      body: JSON.stringify({
+        sender,
+        to: recipients,
+        subject,
+        textContent: text,
+        htmlContent: html,
+      }),
+      signal: controller.signal,
+    });
+
+    const rawBody = await response.text();
+    let parsedBody = null;
+    try {
+      parsedBody = rawBody ? JSON.parse(rawBody) : null;
+    } catch {
+      parsedBody = null;
+    }
+
+    if (!response.ok) {
+      const detail = parsedBody?.message || parsedBody?.code || rawBody || response.statusText;
+      const apiError = new Error(`Brevo API error (${response.status}): ${detail}`);
+      apiError.code = `BREVO_${response.status}`;
+      throw apiError;
+    }
+
+    return {
+      messageId: parsedBody?.messageId || 'brevo-api-sent',
+      provider: 'brevo_api',
+    };
+  } catch (error) {
+    if (error?.name === 'AbortError') {
+      const timeoutError = new Error(`Brevo API request timed out after ${BREVO_TIMEOUT_MS}ms`);
+      timeoutError.code = 'BREVO_TIMEOUT';
+      throw timeoutError;
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function createTransporter() {
-  if (isSmtpConfigured()) {
+  if (env.emailHost?.trim() && env.emailUser?.trim() && env.emailPass?.trim()) {
     return nodemailer.createTransport({
       host: env.emailHost.trim(),
       port: env.emailPort,
@@ -38,7 +123,7 @@ function createTransporter() {
 
   if (env.nodeEnv === 'production') {
     throw new Error(
-      'SMTP email service is not configured in production (set EMAIL_HOST, EMAIL_PORT, EMAIL_USER, EMAIL_PASS, and EMAIL_FROM).'
+      'Email service is not configured in production (set BREVO_API_KEY and EMAIL_FROM, or EMAIL_HOST/EMAIL_PORT/EMAIL_USER/EMAIL_PASS).'
     );
   }
 
@@ -55,6 +140,9 @@ function formatDateLabel(dateValue) {
 const emailService = {
   async sendMail({ to, subject, text, html }) {
     try {
+      if (isBrevoConfigured()) {
+        return await sendViaBrevoApi({ to, subject, text, html });
+      }
       const transporter = createTransporter();
       return await transporter.sendMail({
         from: env.emailFrom || env.emailUser || 'no-reply@fitforge.local',

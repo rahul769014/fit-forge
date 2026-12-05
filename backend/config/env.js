@@ -47,6 +47,7 @@ export const env = {
     process.env.EMAIL_USER ||
     'no-reply@fitforge.local'
   ).trim(),
+  brevoApiKey: (process.env.BREVO_API_KEY || '').trim(),
   staffNotificationEmail: (process.env.STAFF_NOTIFICATION_EMAIL || '').trim(),
   razorpayKeyId: process.env.RAZORPAY_KEY_ID || '',
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || '',
@@ -83,10 +84,17 @@ export function getServiceReadiness() {
     razorpayMode = env.razorpayKeyId.startsWith('rzp_live_') ? 'live_blocked' : 'test';
   }
 
+  const hasBrevo = Boolean(env.brevoApiKey.trim());
+  const hasSmtp = Boolean(
+    env.emailHost.trim() && env.emailUser.trim() && env.emailPass.trim()
+  );
+  const emailProvider = hasBrevo ? 'brevo_api' : hasSmtp ? 'smtp' : 'none';
+
   return {
     databaseConfigured: Boolean(env.mongodbUri.trim()),
     jwtConfigured: Boolean(env.jwtSecret.trim()),
-    smtpConfigured: Boolean(env.emailHost.trim() && env.emailUser.trim() && env.emailPass.trim()),
+    emailProvider,
+    smtpConfigured: emailProvider !== 'none',
     staffNotificationEmailConfigured: Boolean(env.staffNotificationEmail.trim()),
     razorpayMode,
     razorpayWebhookConfigured: Boolean(env.razorpayWebhookSecret.trim()),

@@ -6,9 +6,9 @@ process.env.NODE_ENV = 'test';
 
 const { default: app } = await import('../app.js');
 const { default: User } = await import('../models/User.js');
-const { default: emailService } = await import('../services/email.service.js');
+const { default: emailService, parseFromAddress } = await import('../services/email.service.js');
 const { requireRole } = await import('../middleware/auth.middleware.js');
-const { env } = await import('../config/env.js');
+const { env, getServiceReadiness } = await import('../config/env.js');
 const { hashOtp } = await import('../utils/tokens.js');
 
 function createInMemoryUserStore() {
@@ -712,6 +712,133 @@ test('Production registration email failure logs safely without secrets and conf
     env.emailHost = prevEmailHost;
     env.emailUser = prevEmailUser;
     env.emailPass = prevEmailPass;
+    errMock.mock.restore();
+    server.close();
+    store.restore();
+  }
+});
+
+test('Brevo HTTPS API email delivery handles sender parsing, non-2xx errors, and registration OTP verification', async () => {
+  assert.deepEqual(parseFromAddress('Fit Forge <hello@fitforge.in>'), {
+    name: 'Fit Forge',
+    email: 'hello@fitforge.in',
+  });
+  assert.deepEqual(parseFromAddress('hello@fitforge.in'), {
+    name: 'Fit Forge',
+    email: 'hello@fitforge.in',
+  });
+
+  const store = createInMemoryUserStore();
+  const prevNodeEnv = env.nodeEnv;
+  const prevJwtSecret = env.jwtSecret;
+  const prevBrevoKey = env.brevoApiKey;
+  const prevEmailFrom = env.emailFrom;
+  const originalFetch = globalThis.fetch;
+  const errorLogs = [];
+  const errMock = test.mock.method(console, 'error', (...args) => {
+    errorLogs.push(args.join(' '));
+  });
+
+  const server = app.listen(0);
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  try {
+    env.nodeEnv = 'production';
+    env.jwtSecret = 'test-prod-jwt-secret';
+    env.brevoApiKey = 'xkeysib-secret-test-value';
+    env.emailFrom = 'Fit Forge <noreply@fitforge.test>';
+
+    const readiness = getServiceReadiness();
+    assert.equal(readiness.emailProvider, 'brevo_api');
+    assert.equal(readiness.smtpConfigured, true);
+
+    // 1. Non-2xx response from Brevo produces BREVO_<status> error, logs safely without key, rolls back user, returns 502
+    globalThis.fetch = async (url, init) => {
+      if (String(url).startsWith('https://api.brevo.com/v3/smtp/email')) {
+        return new Response(JSON.stringify({ message: 'Invalid API key' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return originalFetch(url, init);
+    };
+
+    const failRes = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Brevo Fail User',
+        email: 'brevofail@example.com',
+        password: 'StrongPassword123',
+      }),
+    });
+    assert.equal(failRes.status, 502);
+    const failJson = await failRes.json();
+    assert.equal(failJson.code, 'EMAIL_DELIVERY_FAILED');
+    assert.ok(errorLogs.some((line) => line.includes('BREVO_401')));
+    assert.equal(errorLogs.some((line) => line.includes('xkeysib-secret-test-value')), false);
+    assert.equal(store.users.length, 0);
+
+    // 2. Successful 201 response from Brevo delivers OTP cleanly without logging OTP and allows account verification
+    let brevoPayload = null;
+    let capturedOtp = '';
+    const infoLogs = [];
+    const logMock = test.mock.method(console, 'log', (...args) => {
+      infoLogs.push(args.join(' '));
+    });
+
+    globalThis.fetch = async (url, init) => {
+      if (String(url).startsWith('https://api.brevo.com/v3/smtp/email')) {
+        assert.equal(init.method, 'POST');
+        assert.equal(init.headers['api-key'], 'xkeysib-secret-test-value');
+        brevoPayload = JSON.parse(init.body);
+        const match = String(brevoPayload.textContent).match(/\b(\d{6})\b/);
+        capturedOtp = match ? match[1] : '';
+        return new Response(JSON.stringify({ messageId: '<brevo-test-msg-id>' }), {
+          status: 201,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return originalFetch(url, init);
+    };
+
+    try {
+      const okRes = await fetch(`${baseUrl}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: 'Brevo Member',
+          email: 'brevomember@example.com',
+          password: 'StrongPassword123',
+        }),
+      });
+      assert.equal(okRes.status, 201);
+      const okJson = await okRes.json();
+      assert.equal(okJson.message, 'We have sent a verification code to your email address.');
+      assert.equal(okJson.data.deliveryMode, undefined);
+      assert.deepEqual(brevoPayload.sender, {
+        name: 'Fit Forge',
+        email: 'noreply@fitforge.test',
+      });
+      assert.deepEqual(brevoPayload.to, [{ email: 'brevomember@example.com' }]);
+      assert.match(capturedOtp, /^\d{6}$/);
+      assert.equal(infoLogs.some((line) => line.includes(capturedOtp)), false);
+
+      const verifyRes = await fetch(`${baseUrl}/api/auth/verify-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'brevomember@example.com', otp: capturedOtp }),
+      });
+      assert.equal(verifyRes.status, 200);
+    } finally {
+      logMock.mock.restore();
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+    env.nodeEnv = prevNodeEnv;
+    env.jwtSecret = prevJwtSecret;
+    env.brevoApiKey = prevBrevoKey;
+    env.emailFrom = prevEmailFrom;
     errMock.mock.restore();
     server.close();
     store.restore();

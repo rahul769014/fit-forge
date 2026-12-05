@@ -11,8 +11,14 @@ async function startServer() {
       `[config] Unconfigured environment variables for full features: ${envStatus.missing.join(', ')}`
     );
   }
-  if (!readiness.smtpConfigured) {
-    console.warn('[config] SMTP email not configured; using local JSON transport fallback.');
+  if (readiness.emailProvider !== 'none') {
+    console.log(`[config] Email provider: ${readiness.emailProvider}, sender: ${env.emailFrom}`);
+  } else if (env.nodeEnv === 'production') {
+    console.warn(
+      '[config] WARNING: Email service is not configured in production. Set BREVO_API_KEY + EMAIL_FROM or SMTP credentials.'
+    );
+  } else {
+    console.warn('[config] Email provider not configured; using local JSON transport fallback.');
   }
   if (!readiness.staffNotificationEmailConfigured) {
     console.warn('[config] STAFF_NOTIFICATION_EMAIL not configured; staff alert emails skipped.');
