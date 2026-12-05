@@ -233,7 +233,7 @@ export default function HomePage() {
                 Membership Plans (INR)
               </h2>
               <p className="font-body text-body-md text-on-surface-variant">
-                Choose from 1-month, 6-month, or 1-year durations. One-time payments powered by Razorpay.
+                Choose from 1-month (₹1,500), 6-month (₹7,500), or 1-year (₹12,000) plans. One-time INR payments with manual renewal via Razorpay.
               </p>
             </div>
             <Link

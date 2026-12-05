@@ -88,7 +88,11 @@ export async function register(req, res, next) {
         otp: rawOtp,
         expiresMinutes: OTP_EXPIRY_MINUTES,
       });
-    } catch {
+    } catch (emailError) {
+      const errorCode = emailError?.code || emailError?.name || 'SMTP_ERROR';
+      console.error(
+        `[auth] Registration verification email failed (${errorCode}): ${emailError?.message || 'Unknown error'}`
+      );
       await User.deleteOne({ _id: user._id }).catch(() => {});
       return next(
         new AppError(
@@ -247,7 +251,11 @@ export async function resendVerification(req, res, next) {
           otp: rawOtp,
           expiresMinutes: OTP_EXPIRY_MINUTES,
         });
-      } catch {
+      } catch (emailError) {
+        const errorCode = emailError?.code || emailError?.name || 'SMTP_ERROR';
+        console.error(
+          `[auth] Resend verification email failed (${errorCode}): ${emailError?.message || 'Unknown error'}`
+        );
         return next(
           new AppError(
             'Unable to send verification code right now. Please check email settings and try again.',

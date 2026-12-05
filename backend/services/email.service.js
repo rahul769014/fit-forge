@@ -13,21 +13,33 @@ function logDevAuthSecret(kind, to, detailLines = []) {
   }
 }
 
+function logEmailError(subject, error) {
+  const errorCode = error?.code || error?.responseCode || error?.name || 'SMTP_ERROR';
+  console.error(
+    `[email] Delivery failed for "${subject}" (${errorCode}): ${error?.message || 'Unknown mail transport error'}`
+  );
+}
+
 function createTransporter() {
   if (isSmtpConfigured()) {
     return nodemailer.createTransport({
-      host: env.emailHost,
+      host: env.emailHost.trim(),
       port: env.emailPort,
       secure: env.emailPort === 465,
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
       auth: {
-        user: env.emailUser,
+        user: env.emailUser.trim(),
         pass: env.emailPass,
       },
     });
   }
 
   if (env.nodeEnv === 'production') {
-    throw new Error('SMTP email service is not configured in production.');
+    throw new Error(
+      'SMTP email service is not configured in production (set EMAIL_HOST, EMAIL_PORT, EMAIL_USER, EMAIL_PASS, and EMAIL_FROM).'
+    );
   }
 
   return nodemailer.createTransport({
@@ -42,14 +54,19 @@ function formatDateLabel(dateValue) {
 
 const emailService = {
   async sendMail({ to, subject, text, html }) {
-    const transporter = createTransporter();
-    return transporter.sendMail({
-      from: env.emailFrom,
-      to,
-      subject,
-      text,
-      html,
-    });
+    try {
+      const transporter = createTransporter();
+      return await transporter.sendMail({
+        from: env.emailFrom || env.emailUser || 'no-reply@fitforge.local',
+        to,
+        subject,
+        text,
+        html,
+      });
+    } catch (error) {
+      logEmailError(subject, error);
+      throw error;
+    }
   },
 
   async sendVerificationEmail({ to, fullName, otp, expiresMinutes = 5 }) {

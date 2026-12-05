@@ -239,9 +239,9 @@ export default function MemberDashboardPage() {
                 <AlertBanner
                   tone="info"
                   title={`Queued Early Renewal: ${queued.planName}`}
-                  message={`Starts automatically on ${formatDate(
+                  message={`Takes effect on ${formatDate(
                     queued.startDate
-                  )} and runs through ${formatDate(queued.endDate)}.`}
+                  )} once your active plan ends, running through ${formatDate(queued.endDate)}.`}
                 />
               )}
             </section>

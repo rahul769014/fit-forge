@@ -632,3 +632,88 @@ test('Member profile endpoint updates editable fields, enforces validation, and 
     store.restore();
   }
 });
+
+test('Production registration email failure logs safely without secrets and configured delivery completes OTP step', async () => {
+  const store = createInMemoryUserStore();
+  const prevNodeEnv = env.nodeEnv;
+  const prevJwtSecret = env.jwtSecret;
+  const prevEmailHost = env.emailHost;
+  const prevEmailUser = env.emailUser;
+  const prevEmailPass = env.emailPass;
+  const errorLogs = [];
+  const errMock = test.mock.method(console, 'error', (...args) => {
+    errorLogs.push(args.join(' '));
+  });
+
+  const server = app.listen(0);
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  try {
+    env.nodeEnv = 'production';
+    env.jwtSecret = 'test-prod-jwt-secret';
+    env.emailHost = '';
+    env.emailUser = '';
+    env.emailPass = 'super-secret-smtp-password';
+
+    const failRes = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Prod Failure User',
+        email: 'prodfail@example.com',
+        password: 'StrongPassword123',
+      }),
+    });
+    assert.equal(failRes.status, 502);
+    const failJson = await failRes.json();
+    assert.equal(failJson.code, 'EMAIL_DELIVERY_FAILED');
+    assert.ok(errorLogs.some((line) => line.includes('Registration verification email failed')));
+    assert.equal(errorLogs.some((line) => line.includes('super-secret-smtp-password')), false);
+    assert.equal(store.users.length, 0);
+
+    env.emailHost = 'smtp.example.com';
+    env.emailUser = 'mailer@example.com';
+    env.emailPass = 'super-secret-smtp-password';
+    let capturedOtp = '';
+    const sendMailMock = test.mock.method(emailService, 'sendMail', async ({ text }) => {
+      const match = String(text).match(/\b(\d{6})\b/);
+      capturedOtp = match ? match[1] : '';
+      return { messageId: 'prod-ok-id' };
+    });
+
+    try {
+      const okRes = await fetch(`${baseUrl}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: 'Prod Success User',
+          email: 'prodok@example.com',
+          password: 'StrongPassword123',
+        }),
+      });
+      assert.equal(okRes.status, 201);
+      const okJson = await okRes.json();
+      assert.equal(okJson.message, 'We have sent a verification code to your email address.');
+      assert.equal(okJson.data.deliveryMode, undefined);
+      assert.match(capturedOtp, /^\d{6}$/);
+
+      const verifyRes = await fetch(`${baseUrl}/api/auth/verify-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'prodok@example.com', otp: capturedOtp }),
+      });
+      assert.equal(verifyRes.status, 200);
+    } finally {
+      sendMailMock.mock.restore();
+    }
+  } finally {
+    env.nodeEnv = prevNodeEnv;
+    env.jwtSecret = prevJwtSecret;
+    env.emailHost = prevEmailHost;
+    env.emailUser = prevEmailUser;
+    env.emailPass = prevEmailPass;
+    errMock.mock.restore();
+    server.close();
+    store.restore();
+  }
+});

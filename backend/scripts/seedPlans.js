@@ -22,7 +22,7 @@ const DEFAULT_PLANS = [
     inclusions: [
       'Full 30-day strength, turf & recovery access',
       'Digital member QR card & portal dashboard',
-      'One-time INR billing — no automatic renewal',
+      'One-time INR payment — manual renewal (no auto-debit)',
     ],
     isRecommended: false,
     isActive: true,
@@ -36,11 +36,11 @@ const DEFAULT_PLANS = [
     currency: 'INR',
     priceInPaise: parsePaise('PLAN_HALF_YEARLY_PRICE_PAISE', 750000),
     description:
-      '180-day training commitment built for structured strength cycles with seamless early renewal queueing.',
+      '180-day training commitment built for structured strength cycles with one-time payment and queued early manual renewal.',
     inclusions: [
       'Full 180-day access across all training zones',
       'Digital QR pass with 24-hour regeneration control',
-      'Early renewal stacks smoothly after current expiry',
+      'Early manual renewal takes effect after current expiry',
     ],
     isRecommended: false,
     isActive: true,
@@ -54,11 +54,11 @@ const DEFAULT_PLANS = [
     currency: 'INR',
     priceInPaise: parsePaise('PLAN_YEARLY_PRICE_PAISE', 1200000),
     description:
-      '365-day year-round membership offering the best annual rate and complete portal self-service.',
+      '365-day year-round membership offering the best annual rate, manual renewal, and full portal self-service.',
     inclusions: [
       'Full 365-day continuous gym & recovery access',
       'Instant Razorpay-verified QR pass activation',
-      'Complete payment receipts & renewal management',
+      'Complete payment receipts & manual renewal controls',
     ],
     isRecommended: true,
     isActive: true,

@@ -49,9 +49,10 @@ export default function RegisterPage() {
         password,
       });
 
-      navigate('/verify-email', {
+      const targetEmail = res?.data?.email || cleanEmail;
+      navigate(`/verify-email?email=${encodeURIComponent(targetEmail)}`, {
         state: {
-          email: res?.data?.email || cleanEmail,
+          email: targetEmail,
           expiresInSeconds: res?.data?.expiresInSeconds || 300,
           resendCooldownSeconds: res?.data?.resendCooldownSeconds || 30,
           deliveryMode: res?.data?.deliveryMode,
@@ -73,7 +74,7 @@ export default function RegisterPage() {
     setResending(true);
     try {
       const res = await authApi.resendVerification(cleanEmail);
-      navigate('/verify-email', {
+      navigate(`/verify-email?email=${encodeURIComponent(cleanEmail)}`, {
         state: {
           email: cleanEmail,
           expiresInSeconds: res?.data?.expiresInSeconds || 300,

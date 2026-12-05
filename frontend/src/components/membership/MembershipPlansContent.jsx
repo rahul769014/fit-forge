@@ -70,7 +70,7 @@ export default function MembershipPlansContent({ inPortal = false }) {
         Membership Plans
       </h1>
       <p className="font-body text-body-md text-on-surface-variant">
-        Available durations: 1 Month, 6 Months, and 1 Year in INR (₹). Early renewals stack automatically after your active membership expires.
+        Available durations: 1 Month (₹1,500), 6 Months (₹7,500), and 1 Year (₹12,000) in INR. Memberships use one-time payment with manual renewal—early manual renewals take effect after your current membership expires.
       </p>
     </div>
   ) : (
@@ -79,7 +79,7 @@ export default function MembershipPlansContent({ inPortal = false }) {
         Membership Plans
       </h1>
       <p className="font-body text-body-lg text-on-surface-variant">
-        Available durations: 1 Month, 6 Months, and 1 Year in INR (₹). One-time and manual renewal payments are processed securely via Razorpay.
+        Available durations: 1 Month (₹1,500), 6 Months (₹7,500), and 1 Year (₹12,000) in INR. Memberships use one-time payment with manual renewal via Razorpay (no auto-debit).
       </p>
     </div>
   );
@@ -150,7 +150,7 @@ export default function MembershipPlansContent({ inPortal = false }) {
           Compare plan benefits
         </h2>
         <p className="font-body text-body-md text-on-surface-variant">
-          Early renewals automatically start after your active membership expires, billed at the current plan price at purchase time.
+          All plans use one-time INR payments with manual renewals (no auto-debit). Any early manual renewal you purchase queues to take effect once your current membership expires, billed at the plan price at purchase time.
         </p>
       </div>
 
@@ -205,7 +205,7 @@ export default function MembershipPlansContent({ inPortal = false }) {
                     key={plan.slug}
                     className="px-lg py-md font-body text-body-md text-on-surface-variant"
                   >
-                    One-time / Manual renewal
+                    One-time payment / Manual renewal
                   </td>
                 ))}
               </tr>

@@ -26,21 +26,28 @@ export const env = {
   mongodbUri: process.env.MONGODB_URI || '',
   frontendUrl: process.env.FRONTEND_URL || '',
   clientUrl: process.env.CLIENT_URL || process.env.FRONTEND_URL || 'http://localhost:5173',
-  appBaseUrl:
+  appBaseUrl: (
     process.env.APP_BASE_URL ||
     process.env.FRONTEND_URL ||
     process.env.CLIENT_URL ||
-    'http://localhost:5173',
+    'http://localhost:5173'
+  )
+    .trim()
+    .replace(/\/+$/, ''),
   jwtSecret: process.env.JWT_SECRET || '',
   jwtExpiresSession: process.env.JWT_EXPIRES_SESSION || '24h',
   jwtExpiresRemember: process.env.JWT_EXPIRES_REMEMBER || '30d',
   minPasswordLength: Number.isNaN(parsedMinPassword) || parsedMinPassword < 6 ? 8 : parsedMinPassword,
-  emailHost: process.env.EMAIL_HOST || '',
+  emailHost: (process.env.EMAIL_HOST || '').trim(),
   emailPort: Number.isNaN(parsedEmailPort) ? 587 : parsedEmailPort,
-  emailUser: process.env.EMAIL_USER || '',
-  emailPass: process.env.EMAIL_PASS || '',
-  emailFrom: process.env.EMAIL_FROM || 'no-reply@fitforge.local',
-  staffNotificationEmail: process.env.STAFF_NOTIFICATION_EMAIL || '',
+  emailUser: (process.env.EMAIL_USER || '').trim(),
+  emailPass: (process.env.EMAIL_PASS || '').trim(),
+  emailFrom: (
+    process.env.EMAIL_FROM ||
+    process.env.EMAIL_USER ||
+    'no-reply@fitforge.local'
+  ).trim(),
+  staffNotificationEmail: (process.env.STAFF_NOTIFICATION_EMAIL || '').trim(),
   razorpayKeyId: process.env.RAZORPAY_KEY_ID || '',
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || '',
   razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
